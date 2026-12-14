@@ -3,7 +3,7 @@ import { type OnSearchProps, type Units } from "../types";
 
 export default function SearchBar({ onSearch }: OnSearchProps) {
     const [searchCity, setSearchCity] = useState("");
-    const [units, setUnits] = useState<Units>("celsius");
+    const [units, setUnits] = useState<Units>("metric");
 
     const handleUnitsChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
         setUnits(e.target.value as Units);
@@ -31,8 +31,8 @@ export default function SearchBar({ onSearch }: OnSearchProps) {
             ></input>
             <label>Units: </label>
             <select onChange={handleUnitsChange} value={units}>
-                <option value="celsius">Celsius</option>
-                <option value="fahrenheit">Fahrenheit</option>
+                <option value="metric">Metric (°C)</option>
+                <option value="imperial">Imperial (°F)</option>
             </select>
             <button type="submit">Search</button>
         </form>

@@ -1,12 +1,19 @@
 import SearchBar from './components/SearchBar';
 import { useState, useEffect } from 'react';
-import { type Units } from './types';
+import { type Units, type SavedLocation } from './types';
+import { useLocationReducer } from './reducers/locationReducer';
 
 export function App() {
   const [searchParams, setSearchParams] = useState<{ city: string; units: Units } | null>(null);
-  const [weather, setWeather] = useState<{temp: number; code: number} | null>(null);
+  const [weather, setWeather] = useState<{
+    name: string;
+    latitude: number;
+    longitude: number;
+    temp: number;
+    code: number;} | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const { locations, dispatch } = useLocationReducer();
 
   useEffect(() => {
     if (!searchParams) {
@@ -41,6 +48,9 @@ export function App() {
         const weatherData = await weatherResponse.json();
 
         setWeather({
+          name: geoData.results[0].name,
+          latitude: geoData.results[0].latitude,
+          longitude: geoData.results[0].longitude,
           temp: weatherData.current.temperature_2m,
           code: weatherData.current.weather_code,
         });
@@ -64,6 +74,28 @@ export function App() {
     setSearchParams({ city, units });
   }
 
+    const handleAdd = () => {
+    if (!weather || !searchParams) {
+      return;
+    }
+
+    const newLocation: SavedLocation = {
+      id: crypto.randomUUID(),
+      name: weather.name,
+      latitude: weather.latitude,
+      longitude: weather.longitude,
+      units: searchParams.units,
+      weather: {
+        tempC: weather.temp,
+        code: weather.code,
+        fetchedAt: Date.now(),
+      },
+      status: 'success',
+    };
+
+        dispatch({ type: 'ADD_LOCATION', payload: newLocation });
+  };
+
   return (
     <main>
       <h1>Weather Dashboard — start here</h1>
@@ -71,6 +103,27 @@ export function App() {
       {loading && <p>Loading...</p>}
       {error && <p>Error: {error}</p>}
       {weather && <p>Temp: {weather.temp} {searchParams?.units === 'metric' ? '°C' : '°F'}</p>}
+      <button onClick={handleAdd}>Add</button>
+      {locations && locations.map(location => (
+        <div key={location.id}>
+          <h2>{location.name}</h2>
+          <p>Latitude: {location.latitude}</p>
+          <p>Longitude: {location.longitude}</p>
+          <p>Units: {location.units}</p>
+          {location.weather && (
+            <>
+              <p>Temperature: {location.weather.tempC} °C</p>
+              <p>Weather Code: {location.weather.code}</p>
+              <p>Fetched At: {new Date(location.weather.fetchedAt).toLocaleString()}</p>
+            </>
+          )}
+          <p>Status: {location.status}</p>
+          {location.error && <p>Error: {location.error}</p>}
+          <button onClick={() => dispatch({ type: 'FETCH_START', payload: { id: location.id } })}>Fetch Weather</button>
+          <button onClick={() => dispatch({ type: 'REMOVE_LOCATION', payload: { id: location.id } })}>Remove</button>
+        </div>
+      ))}
     </main>
   );
 }
+
