@@ -11,3 +11,11 @@
 - **Decision & justification:** Chose local state in `SearchBar` because `App` doesn't use this data for anything else yet, and `SearchBar` is the only place for input.
 - **Concepts explained:** Controlled components, lifting state up vs local state, callback props.
 - **TODO:** Fetch logic (Feature 3).
+
+## 2026-12-14 — Feature 3: Fetch, loading, error
+
+- **Did:** Added `useEffect` in `App` that fetches geocoding then weather from Open-Meteo when `searchParams` changes. Added `loading`, `error`, `weather` states. Cleanup via `AbortController` — aborts stale requests on city change/unmount. Error handling: `try/catch`, `AbortError` ignored, human-readable messages.
+- **Options considered:** Fetch logic in `App` vs custom hook `useWeather`. Chose `App` for now; custom hook deferred until Feature 4 if duplication appears.
+- **Decision & justification:** Fetch in `App` because currently only one place uses it (search). If refetch in Feature 4 creates duplication, extract to a custom hook.
+- **Concepts explained:** `useEffect` dependencies, `AbortController` cleanup, `try/catch/finally`, `AbortError` handling, stale closures, storing `units` with `weather` for self-contained result.
+- **TODO:** Feature 4 — saved-locations (decision: `useState` vs `useReducer`).
