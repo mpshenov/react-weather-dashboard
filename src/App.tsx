@@ -3,6 +3,12 @@ import { useState, useEffect } from 'react';
 import { type Units, type SavedLocation } from './types';
 import { useLocationReducer } from './reducers/locationReducer';
 
+function BuggyComponent() {
+  const [shouldThrow, setShouldThrow] = useState(false);
+  if (shouldThrow) throw new Error('Test error');
+  return <button onClick={() => setShouldThrow(true)}>Throw error</button>;
+}
+
 export function App() {
   const [searchParams, setSearchParams] = useState<{ city: string; units: Units } | null>(null);
   const [weather, setWeather] = useState<{
@@ -135,10 +141,10 @@ export function App() {
     dispatch({ type: 'ADD_LOCATION', payload: newLocation });
   };
 
-
   return (
     <main>
       <h1>Weather Dashboard — start here</h1>
+      <BuggyComponent />
       <SearchBar onSearch={handleSearch} />
       {loading && <p>Loading...</p>}
       {error && <p>Error: {error}</p>}

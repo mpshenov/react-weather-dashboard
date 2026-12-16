@@ -44,3 +44,11 @@
 - **Decision & justification:** `useLocalStorage` + manual `dispatch` — persistence in a reusable hook, `locationReducer` still testable in isolation.
 - **Concepts explained:** `localStorage` key/value, lazy `useState` init, `useEffect` save, why `useReducer` and `useLocalStorage` don't combine directly, `as const` for tuple return.
 - **TODO:** Feature 7 (Error Boundary), Feature 8 (tests), deploy, PR.
+
+## 2026-12-17 — Feature 7: Error Boundary
+
+- **Did:** Created `ErrorBoundary` class component with `getDerivedStateFromError` and `componentDidCatch`. `fallback` prop renders fallback UI. Wrapped `App` in `ErrorBoundary` in `main.tsx`. Added `BuggyComponent` test trigger (throws in render, not in `onClick`).
+- **Options considered:** Wrap whole `App` vs wrap part. Chose whole `App` for simplicity; test trigger demonstrates the boundary.
+- **Decision & justification:** Whole `App` wrapped — any render error shows fallback instead of white screen. `BuggyComponent` throws in render (Error Boundary doesn't catch event handler errors).
+- **Concepts explained:** Error Boundary catches render/lifecycle errors, not event handlers/async. Class component required (hooks can't catch render errors). `getDerivedStateFromError` vs `componentDidCatch`.
+- **TODO:** Feature 8 (tests), deploy, PR.
