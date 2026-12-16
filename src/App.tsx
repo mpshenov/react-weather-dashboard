@@ -13,7 +13,9 @@ export function App() {
     code: number;} | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [refetchId, setRefetchId] = useState<string | null>(null);
   const { locations, dispatch } = useLocationReducer();
+
 
   useEffect(() => {
     if (!searchParams) {
@@ -70,11 +72,48 @@ export function App() {
     }
   }, [searchParams])
 
+  useEffect(() => {
+    if(!refetchId) {
+      return;
+    }
+    const controller = new AbortController();
+    const location = locations.find(l => l.id === refetchId);
+    if (!location) {
+      return;
+    }
+    dispatch({ type: 'FETCH_START', payload: { id: location.id } });
+
+    const tempUnit = location.units === 'metric' ? 'celsius' : 'fahrenheit';
+    async function refetchWeather(location: SavedLocation) {
+      try {
+        const refetchWeatherResponse = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,weather_code&temperature_unit=${tempUnit}`,
+          { signal: controller.signal });
+        if (!refetchWeatherResponse.ok) {
+          throw new Error(`Error fetching weather data: ${refetchWeatherResponse.statusText}`);
+        }
+        const refetchWeatherData = await refetchWeatherResponse.json();
+        dispatch({ type: 'FETCH_SUCCESS', payload: { id: location.id, weather: { tempC: refetchWeatherData.current.temperature_2m, code: refetchWeatherData.current.weather_code, fetchedAt: Date.now() } } });
+      } catch (error) {
+          if ((error as Error).name === 'AbortError') {
+            return;
+          }
+        dispatch({ type: 'FETCH_ERROR', payload: { id: location.id, error: (error as Error).message } });
+      } finally {
+        setRefetchId(null);
+      }
+    }
+
+    refetchWeather(location);
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refetchId]);
+
   const handleSearch = (city: string, units: Units) => {
     setSearchParams({ city, units });
   }
 
-    const handleAdd = () => {
+
+  const handleAdd = () => {
     if (!weather || !searchParams) {
       return;
     }
@@ -93,8 +132,9 @@ export function App() {
       status: 'success',
     };
 
-        dispatch({ type: 'ADD_LOCATION', payload: newLocation });
+    dispatch({ type: 'ADD_LOCATION', payload: newLocation });
   };
+
 
   return (
     <main>
@@ -119,7 +159,7 @@ export function App() {
           )}
           <p>Status: {location.status}</p>
           {location.error && <p>Error: {location.error}</p>}
-          <button onClick={() => dispatch({ type: 'FETCH_START', payload: { id: location.id } })}>Fetch Weather</button>
+          <button onClick={() => setRefetchId(location.id)}>Fetch Weather</button>
           <button onClick={() => dispatch({ type: 'REMOVE_LOCATION', payload: { id: location.id } })}>Remove</button>
         </div>
       ))}

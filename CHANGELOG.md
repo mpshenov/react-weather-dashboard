@@ -19,3 +19,20 @@
 - **Decision & justification:** Fetch in `App` because currently only one place uses it (search). If refetch in Feature 4 creates duplication, extract to a custom hook.
 - **Concepts explained:** `useEffect` dependencies, `AbortController` cleanup, `try/catch/finally`, `AbortError` handling, stale closures, storing `units` with `weather` for self-contained result.
 - **TODO:** Feature 4 — saved-locations (decision: `useState` vs `useReducer`).
+
+## 2026-12-15 — Feature 4: Saved-locations (in progress)
+
+- **Did:** Added `SavedLocation`, `Status`, `LocationAction` types. Implemented `locationReducer` with cases `ADD_LOCATION`, `REMOVE_LOCATION`, `FETCH_START`, `FETCH_SUCCESS`, `FETCH_ERROR`. Created `useLocationReducer` hook (WIP — currently returns JSX, needs refactor to return `{ locations, dispatch }`). Wired `useReducer` into `App`. UI for saved-locations is in progress.
+- **Options considered:** `useState` vs `useReducer` for the saved-locations collection + per-item fetch lifecycle.
+- **Decision & justification:** Chose `useReducer` because (a) all status transitions (`idle → loading → success/error`) live in one place, (b) add/remove/refetch stay consistent as the collection changes, (c) the reducer is a pure function and can be unit-tested in isolation without React.
+- **Concepts explained:** reducer as a pure function, `action.payload` shapes per action type, immutable updates with `map`/`filter`/spread, per-item `status` lifecycle, `id`-based lookup, why `payload` for `FETCH_START` is only `{ id }` (rest is already in state).
+- **TODO:** Refactor `useLocationReducer` (remove JSX, return `{ locations, dispatch }`); fix `App.tsx` UI (one Add button outside the list, Remove/Refetch per item); add `latitude`/`longitude` to `weather`; implement real refetch in `useEffect` (Feature 6); `useLocalStorage` (Feature 5); Error Boundary (Feature 7); tests (Feature 8); deploy; PR.
+
+## 2026-12-16 — Feature 6: Refetch in useEffect
+
+- **Did:** Added `refetchId` state. Refetch button sets `refetchId` (not dispatch directly). `useEffect` on `[refetchId]` finds location by id, dispatches `FETCH_START`, fetches weather by `latitude`/`longitude`/`units`, dispatches `FETCH_SUCCESS`/`FETCH_ERROR`, resets `refetchId` to `null` in `finally`. `AbortController` cleanup. `AbortError` ignored in `catch`.
+- **Options considered:** `useEffect` inside each location card vs one `useEffect` in `App` on `refetchId`.
+- **Decision & justification:** One `useEffect` in `App` on `refetchId` — avoids N effects and infinite loop (status change would re-trigger effect if it depended on status).
+- **Concepts explained:** `refetchId` as a signal, why not depend on `status`, `AbortError` handling, `finally` reset, `locations` not in deps to avoid loop.
+- **Note:** `// eslint-disable-next-line react-hooks/exhaustive-deps` used for the refetch `useEffect` — `locations` is intentionally not in the dependency array to avoid an infinite loop (adding `locations` would re-trigger the effect on every `FETCH_START` status change).
+- **TODO:** Feature 5 (`useLocalStorage`), Feature 7 (Error Boundary), Feature 8 (tests), deploy, PR.
