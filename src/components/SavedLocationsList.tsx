@@ -9,7 +9,7 @@ interface Props {
 export function SavedLocationsList({ locations, dispatch, setRefetchId }: Props) {
   return (
     <>
-      {locations.map(location => (
+      {locations.map((location) => (
         <div key={location.id}>
           <h2>{location.name}</h2>
           <p>Latitude: {location.latitude}</p>
@@ -25,7 +25,11 @@ export function SavedLocationsList({ locations, dispatch, setRefetchId }: Props)
           <p>Status: {location.status}</p>
           {location.error && <p>Error: {location.error}</p>}
           <button onClick={() => setRefetchId(location.id)}>Fetch Weather</button>
-          <button onClick={() => dispatch({ type: 'REMOVE_LOCATION', payload: { id: location.id } })}>Remove</button>
+          <button
+            onClick={() => dispatch({ type: 'REMOVE_LOCATION', payload: { id: location.id } })}
+          >
+            Remove
+          </button>
         </div>
       ))}
     </>

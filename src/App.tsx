@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import  SearchBar from './components/SearchBar';
+import SearchBar from './components/SearchBar';
 import { SavedLocationsList } from './components/SavedLocationsList';
 import { useLocationReducer } from './reducers/locationReducer';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
@@ -37,7 +37,11 @@ export function App() {
       <SearchBar onSearch={handleSearch} />
       {loading && <p>Loading...</p>}
       {error && <p>Error: {error}</p>}
-      {weather && <p>Temp: {weather.temp} {searchParams?.units === 'metric' ? '°C' : '°F'}</p>}
+      {weather && (
+        <p>
+          Temp: {weather.temp} {searchParams?.units === 'metric' ? '°C' : '°F'}
+        </p>
+      )}
       <button onClick={handleAdd}>Add</button>
       <SavedLocationsList locations={locations} dispatch={dispatch} setRefetchId={setRefetchId} />
     </main>

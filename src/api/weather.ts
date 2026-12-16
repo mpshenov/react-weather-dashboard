@@ -1,15 +1,15 @@
-import {type WeatherResult} from '../types';
+import { type WeatherResult } from '../types';
 
 export async function fetchGeoWeather(
   city: string,
   units: 'metric' | 'imperial',
-  signal: AbortSignal
+  signal: AbortSignal,
 ): Promise<WeatherResult> {
   const temperatureUnit = units === 'metric' ? 'celsius' : 'fahrenheit';
 
   const geoResponse = await fetch(
     `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1`,
-    { signal }
+    { signal },
   );
   if (!geoResponse.ok) {
     throw new Error(`Error fetching data: ${geoResponse.statusText}`);
@@ -21,7 +21,7 @@ export async function fetchGeoWeather(
 
   const weatherResponse = await fetch(
     `https://api.open-meteo.com/v1/forecast?latitude=${geoData.results[0].latitude}&longitude=${geoData.results[0].longitude}&current=temperature_2m,weather_code&temperature_unit=${temperatureUnit}`,
-    { signal }
+    { signal },
   );
   if (!weatherResponse.ok) {
     throw new Error(`Error fetching weather data: ${weatherResponse.statusText}`);
@@ -41,19 +41,20 @@ export async function fetchWeatherByCoordinates(
   latitude: number,
   longitude: number,
   units: 'metric' | 'imperial',
-  signal: AbortSignal): Promise<{ temp: number; code: number }> {
+  signal: AbortSignal,
+): Promise<{ temp: number; code: number }> {
   const temperatureUnit = units === 'metric' ? 'celsius' : 'fahrenheit';
-    const weatherResponse = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&temperature_unit=${temperatureUnit}`,
-      { signal }
-    );
-    if (!weatherResponse.ok) {
-      throw new Error(`Error fetching weather data: ${weatherResponse.statusText}`);
-    }
-    const weatherData = await weatherResponse.json();
+  const weatherResponse = await fetch(
+    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&temperature_unit=${temperatureUnit}`,
+    { signal },
+  );
+  if (!weatherResponse.ok) {
+    throw new Error(`Error fetching weather data: ${weatherResponse.statusText}`);
+  }
+  const weatherData = await weatherResponse.json();
 
-    return {
-      temp: weatherData.current.temperature_2m,
-      code: weatherData.current.weather_code,
-    };
+  return {
+    temp: weatherData.current.temperature_2m,
+    code: weatherData.current.weather_code,
+  };
 }

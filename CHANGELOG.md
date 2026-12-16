@@ -1,4 +1,5 @@
 # Decision log — Weather Dashboard (Task 1)
+
 ## 2026-12-13 — Feature 1: Project setup
 
 - **Did**: Ran npm install, verified Oxlint/Oxfmt/Husky are present. No any/ts-ignore used.
