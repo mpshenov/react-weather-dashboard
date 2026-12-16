@@ -1,4 +1,4 @@
-import { useReducer } from "react";
+import { useLocalStorage } from "../hooks/useLocalStorage";
 import { type SavedLocation, type LocationsAction } from "../types";
 
 function locationReducer(state: SavedLocation[], action: LocationsAction): SavedLocation[] {
@@ -34,7 +34,11 @@ function locationReducer(state: SavedLocation[], action: LocationsAction): Saved
 }
 
 export function useLocationReducer() {
-    const [ locations, dispatch ] = useReducer(locationReducer, []);
+    const [ locations, setLocations ] = useLocalStorage<SavedLocation[]>("locations", []);
+    function dispatch(action: LocationsAction) {
+        const newState = locationReducer(locations, action);
+        setLocations(newState);
+    }
 
     return { locations, dispatch };
 }

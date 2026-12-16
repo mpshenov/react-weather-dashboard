@@ -36,3 +36,11 @@
 - **Concepts explained:** `refetchId` as a signal, why not depend on `status`, `AbortError` handling, `finally` reset, `locations` not in deps to avoid loop.
 - **Note:** `// eslint-disable-next-line react-hooks/exhaustive-deps` used for the refetch `useEffect` — `locations` is intentionally not in the dependency array to avoid an infinite loop (adding `locations` would re-trigger the effect on every `FETCH_START` status change).
 - **TODO:** Feature 5 (`useLocalStorage`), Feature 7 (Error Boundary), Feature 8 (tests), deploy, PR.
+
+## 2026-12-16 — Feature 5: useLocalStorage
+
+- **Did:** Created `useLocalStorage<T>` hook (lazy init from localStorage, `useEffect` save on `[key, storedValue]`). Replaced `useReducer` with `useLocalStorage` + manual `dispatch` (calls `locationReducer` and `setLocations`). `locationReducer` stays a pure function.
+- **Options considered:** `useReducer` + `useEffect` inline vs `useLocalStorage` + manual `dispatch`. Chose the latter to satisfy the custom-hook requirement.
+- **Decision & justification:** `useLocalStorage` + manual `dispatch` — persistence in a reusable hook, `locationReducer` still testable in isolation.
+- **Concepts explained:** `localStorage` key/value, lazy `useState` init, `useEffect` save, why `useReducer` and `useLocalStorage` don't combine directly, `as const` for tuple return.
+- **TODO:** Feature 7 (Error Boundary), Feature 8 (tests), deploy, PR.
