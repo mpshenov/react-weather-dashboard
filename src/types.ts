@@ -12,7 +12,7 @@ export interface SavedLocation {
   latitude: number;
   longitude: number;
   units: Units;
-  weather?: { tempC: number; code: number; fetchedAt: number }; // cached result
+  weather?: { tempC: number; code: number; fetchedAt: number };
   status: Status;
   error?: string;
 }
@@ -23,3 +23,11 @@ export type LocationsAction =
   | { type: 'FETCH_START'; payload: { id: string } }
   | { type: 'FETCH_SUCCESS'; payload: {id: string; weather: { tempC: number; code: number; fetchedAt: number };};}
   | { type: 'FETCH_ERROR'; payload: { id: string; error: string } };
+
+export interface WeatherResult {
+name: string;
+latitude: number;
+longitude: number;
+temp: number;
+code: number;
+}

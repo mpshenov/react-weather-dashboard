@@ -29,8 +29,8 @@ export default function SearchBar({ onSearch }: OnSearchProps) {
                 setSearchCity(e.target.value)
             }}
             ></input>
-            <label>Units: </label>
-            <select onChange={handleUnitsChange} value={units}>
+            <label htmlFor="units-select">Units: </label>
+            <select id="units-select" onChange={handleUnitsChange} value={units}>
                 <option value="metric">Metric (°C)</option>
                 <option value="imperial">Imperial (°F)</option>
             </select>
