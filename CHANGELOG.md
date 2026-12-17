@@ -53,3 +53,11 @@
 - **Decision & justification:** Whole `App` wrapped — any render error shows fallback instead of white screen. `BuggyComponent` throws in render (Error Boundary doesn't catch event handler errors).
 - **Concepts explained:** Error Boundary catches render/lifecycle errors, not event handlers/async. Class component required (hooks can't catch render errors). `getDerivedStateFromError` vs `componentDidCatch`.
 - **TODO:** Feature 8 (tests), deploy, PR.
+
+## 2026-12-17 — Feature 8: Unit tests
+
+- **Did:** Added tests for `locationReducer`, `api/weather`, `SearchBar`, `SavedLocationsList`, `useWeatherSearch`, `useWeatherRefetch`, `refetchLocation`, `App`. Coverage: 90.07% statements, 94.06% lines, 97.14% functions, 74.13% branches (all thresholds met).
+- **Options considered:** Test reducer first vs components first. Chose reducer first (pure, no mocks), then api, then components/hooks.
+- **Decision & justification:** `locationReducer` first — pure function, covers all cases. `api/weather` with `mockImplementation` by URL (more reliable than `mockResolvedValueOnce` — effect can re-run). `App` integration test with `localStorage.clear()`.
+- **Concepts explained:** Vitest + RTL, `renderHook`, `waitFor`, `userEvent`, `vi.stubGlobal`, `mockImplementation` vs `mockResolvedValueOnce`, coverage thresholds, `u` flag for regexps.
+- **TODO:** Update PR description (Task URL, Screenshot, Deployment, Dates, Self-check), finish PR.
