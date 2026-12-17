@@ -1,7 +1,7 @@
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { type SavedLocation, type LocationsAction } from '../types';
 
-function locationReducer(state: SavedLocation[], action: LocationsAction): SavedLocation[] {
+export function locationReducer(state: SavedLocation[], action: LocationsAction): SavedLocation[] {
   switch (action.type) {
     case 'ADD_LOCATION':
       return [...state, action.payload];

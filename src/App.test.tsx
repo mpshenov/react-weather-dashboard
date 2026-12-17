@@ -1,11 +1,30 @@
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { App } from './App';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see TASK.md, Feature 8).
+const mockGeo = { results: [{ name: 'London', latitude: 51.5, longitude: -0.1 }] };
+const mockWeather = { current: { temperature_2m: 12, weather_code: 1 } };
+
 describe('App', () => {
-  it('renders the starting heading', () => {
+  it('searches, adds, and displays a location', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) => {
+        if (url.includes('geocoding'))
+          return Promise.resolve({ ok: true, json: () => Promise.resolve(mockGeo) });
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(mockWeather) });
+      }),
+    );
+
     render(<App />);
-    expect(screen.getByRole('heading', { name: /weather dashboard/iu })).toBeInTheDocument();
+
+    await userEvent.type(screen.getByPlaceholderText(/search/iu), 'London');
+    await userEvent.click(screen.getByRole('button', { name: /search/iu }));
+
+    await waitFor(() => expect(screen.getByText(/12/iu)).toBeInTheDocument());
+
+    await userEvent.click(screen.getByRole('button', { name: /add/iu }));
+    await waitFor(() => expect(screen.getByText('London')).toBeInTheDocument());
   });
 });

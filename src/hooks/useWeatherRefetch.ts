@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { fetchWeatherByCoordinates } from '../api/weather';
+import { refetchLocation } from './refetchLocation';
 import type { SavedLocation, LocationsAction } from '../types';
 
 export function useWeatherRefetch(
@@ -20,38 +20,11 @@ export function useWeatherRefetch(
 
   useEffect(() => {
     if (!refetchId) return;
-    const location = locationsRef.current.find((l) => l.id === refetchId);
+    const location = locationsRef.current.find(l => l.id === refetchId);
     if (!location) return;
 
     const controller = new AbortController();
-    dispatchRef.current({ type: 'FETCH_START', payload: { id: location.id } });
-
-    const run = async () => {
-      try {
-        const weather = await fetchWeatherByCoordinates(
-          location.latitude,
-          location.longitude,
-          location.units,
-          controller.signal,
-        );
-        dispatchRef.current({
-          type: 'FETCH_SUCCESS',
-          payload: {
-            id: location.id,
-            weather: { tempC: weather.temp, code: weather.code, fetchedAt: Date.now() },
-          },
-        });
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') return;
-        dispatchRef.current({
-          type: 'FETCH_ERROR',
-          payload: { id: location.id, error: (err as Error).message },
-        });
-      } finally {
-        setRefetchIdRef.current(null);
-      }
-    };
-    run();
+    refetchLocation(location, dispatchRef.current, setRefetchIdRef.current, controller.signal);
     return () => controller.abort();
   }, [refetchId]);
 }
